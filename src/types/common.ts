@@ -103,6 +103,8 @@ export interface BaseResponse<T = unknown> {
   data?: Optional<T>;
   /** Error message if operation failed */
   error?: Optional<string>;
+  /** Stable error code for programmatic handling */
+  code?: string;
   /** Response timestamp */
   timestamp: string;
 }
@@ -314,8 +316,42 @@ export function successResponse<T>(data: T): BaseResponse<T> {
  *
  * @since 1.11.0
  */
-export function errorResponse(error: string): BaseResponse<never> {
-  return { success: false, error, timestamp: new Date().toISOString() };
+export function errorResponse(
+  error: string,
+  code?: string
+): BaseResponse<never> {
+  return {
+    success: false,
+    error,
+    ...(code !== undefined ? { code } : {}),
+    timestamp: new Date().toISOString(),
+  };
+}
+
+/** The service cannot connect to its database. Return this envelope with HTTP 503. */
+export const DATABASE_UNAVAILABLE = 'DATABASE_UNAVAILABLE';
+
+export function databaseUnavailableResponse(): BaseResponse<never> {
+  return errorResponse(
+    'The service cannot connect to its database.',
+    DATABASE_UNAVAILABLE
+  );
+}
+
+export function isDatabaseUnavailableResponse(
+  response: unknown
+): response is BaseResponse<never> & {
+  success: false;
+  code: typeof DATABASE_UNAVAILABLE;
+} {
+  return (
+    typeof response === 'object' &&
+    response !== null &&
+    'success' in response &&
+    response.success === false &&
+    'code' in response &&
+    response.code === DATABASE_UNAVAILABLE
+  );
 }
 
 /**

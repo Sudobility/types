@@ -31,6 +31,9 @@ export type {
 export {
   successResponse,
   errorResponse,
+  DATABASE_UNAVAILABLE,
+  databaseUnavailableResponse,
+  isDatabaseUnavailableResponse,
   paginatedResponse,
 } from './types/common.js';
 
